@@ -1,4 +1,2 @@
-.PHONY: up
+.PHONY: 
 
-up:
-	cd scroller && wails3 dev
