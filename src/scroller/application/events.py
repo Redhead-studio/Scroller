@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 from enum import Enum
-from typing import Optional
 
 
 class EventType(Enum):
@@ -14,7 +13,7 @@ class EventType(Enum):
 @dataclass(frozen=True)
 class AppEvent:
     type: EventType
-    browser: Optional[int] = None
-    cycle: Optional[int] = None
+    browser: int | None = None
+    cycle: int | None = None
     message: str = ""
     progress: float = 0.0

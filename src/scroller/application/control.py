@@ -1,5 +1,5 @@
-from threading import Event
 import time
+from threading import Event
 
 
 class RunControl:
@@ -38,12 +38,12 @@ class RunControl:
         while time.monotonic() < deadline:
             if self._stop.is_set():
                 return False
+            if self._pause.is_set():
+                time.sleep(0.05)
+                deadline += 0.05
+                continue
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 break
-            if not self._pause.is_set():
-                time.sleep(min(0.05, remaining))
-            else:
-                time.sleep(0.05)
-                deadline += 0.05
+            time.sleep(min(0.05, remaining))
         return not self._stop.is_set()

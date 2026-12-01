@@ -1,0 +1,9 @@
+Metadata-Version: 2.4
+Name: ozon-scroller
+Version: 1.0.0
+Summary: Local Ozon search and product review assistant
+Requires-Python: >=3.9
+Requires-Dist: playwright==1.55.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.3; extra == "dev"
+Requires-Dist: ruff>=0.11; extra == "dev"

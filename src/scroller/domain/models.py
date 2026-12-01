@@ -1,7 +1,7 @@
+import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Iterable, Optional
-import re
 from urllib.parse import urlparse
 
 
@@ -53,7 +53,7 @@ class Settings:
 
 @dataclass(frozen=True)
 class Product:
-    code: Optional[str]
+    code: str | None
     title: str = ""
     brand: str = ""
     url: str = ""
@@ -71,7 +71,7 @@ def lines(value: str) -> Iterable[str]:
     return (line.strip() for line in value.splitlines() if line.strip())
 
 
-def parse_ozon_code(value: str) -> Optional[str]:
+def parse_ozon_code(value: str) -> str | None:
     value = value.strip()
     if re.fullmatch(r"\d{3,}", value):
         return value
@@ -91,13 +91,17 @@ def parse_ozon_code(value: str) -> Optional[str]:
 
 
 def filter_product(product: Product, exclusions: Exclusions) -> tuple[bool, str]:
+    if (exclusions.codes or exclusions.titles or exclusions.brands) and product.code is None:
+        return False, "неизвестный код"
     if exclusions.codes and product.code is None:
         return False, "неизвестный код"
     if product.code and product.code in exclusions.codes:
         return False, "код исключён"
-    if exclusions.titles and product.title:
+    if exclusions.titles:
+        if not product.title:
+            return False, "недостаточно данных для проверки исключений"
         title = normalize_title(product.title)
-        if any(rule in title for rule in exclusions.titles):
+        if any(normalize_title(rule) in title for rule in exclusions.titles):
             return False, "название исключено"
     if exclusions.brands:
         if not product.brand:

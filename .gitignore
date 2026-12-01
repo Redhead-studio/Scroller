@@ -1,3 +1,8 @@
 .env
-
 **/*.subdoc.md
+.venv/
+build/
+dist/
+dist-installer/
+__pycache__/
+*.py[cod]

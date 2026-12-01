@@ -33,3 +33,22 @@ def test_brand_requires_exact_normalized_match() -> None:
     )
     assert not allowed
     assert reason == "бренд исключён"
+
+
+def test_title_normalizes_spaces_and_yo() -> None:
+    exclusions = Exclusions(titles=("черный  телефон",))
+    allowed, reason = filter_product(
+        Product(code="123", title="смартфон  Чёрный   телефон"),
+        exclusions,
+    )
+    assert not allowed
+    assert reason == "название исключено"
+
+
+def test_brand_requires_data_when_brand_exclusion_active() -> None:
+    allowed, reason = filter_product(
+        Product(code="123", title="Телефон"),
+        Exclusions(brands=("samsung",)),
+    )
+    assert not allowed
+    assert reason == "недостаточно данных для проверки исключений"
