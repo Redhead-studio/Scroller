@@ -16,6 +16,7 @@ OutputDir=..\dist-installer
 OutputBaseFilename=OzonScroller-Setup-1.0.0
 Compression=lzma
 SolidCompression=yes
+SetupIconFile=..\icon.ico
 
 [Files]
 Source: "..\dist\OzonScroller\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
@@ -26,6 +27,17 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\OzonScroller.exe"; Tasks: des
 
 [Tasks]
 Name: "desktopicon"; Description: "Создать ярлык на рабочем столе"
+Name: "removedata"; Description: "Удалить настройки, журналы и профили браузеров"; Flags: unchecked
 
-[UninstallDelete]
-Type: filesandordirs; Name: "{localappdata}\OzonScroller"
+[Code]
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  DataDir: String;
+begin
+  if (CurUninstallStep = usPostUninstall) and IsTaskSelected('removedata') then
+  begin
+    DataDir := ExpandConstant('{localappdata}') + '\OzonScroller';
+    if DirExists(DataDir) then
+      DelTree(DataDir, True, True, True);
+  end;
+end;
